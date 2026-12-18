@@ -87,24 +87,24 @@ description: 制作并渲染「奇点内贸获客工作台」单文件 HTML（�
 
   <div class="demo-bar">__DATA_SOURCE_NOTICE__</div>
 
-  <!-- 客户获客参数填充区 -->
+  <!-- 客户产品与主营业务登记区 -->
   <section class="panel">
-    <h2>我的获客参数配置 <span style="font-size:12px;color:#64748b;font-weight:400">填完可保存、导出 JSON 或一键复制指令发给 WorkBuddy</span></h2>
+    <h2>登记我的产品与主营业务（按产品自动获客） <span style="font-size:12px;color:#64748b;font-weight:400">填完保存后，一键复制指令发给 WorkBuddy 按您的产品去获客</span></h2>
     <div class="form-grid">
-      <div class="field"><label>业务线（lane）</label>
+      <div class="field"><label>业务模式（lane）</label>
         <select id="p_lane"><option value="tob">ToB 企业客户</option><option value="toc">ToC 本地消费</option></select>
       </div>
-      <div class="field"><label>主营行业 / 产品</label>
-        <input id="p_industry" placeholder="例如：工业铝型材 / 自动化设备 / 全屋定制" />
+      <div class="field"><label>我的主营业务 / 核心产品（必填）</label>
+        <input id="p_industry" placeholder="例如：工业铝合金挤压型材 / 化工泵组 / 全屋定制" />
       </div>
-      <div class="field"><label>目标地区</label>
+      <div class="field"><label>核心卖点 / 差异化优势</label>
+        <input id="p_keywords" placeholder="例如：自有模具厂、7天打样、ISO9001、本地上门量房" />
+      </div>
+      <div class="field"><label>目标销售地区</label>
         <input id="p_region" placeholder="例如：江苏苏州、长三角、广东佛山" />
       </div>
-      <div class="field"><label>目标客户关键词</label>
-        <input id="p_keywords" placeholder="例如：新能源主机厂、扩产、采购主管" />
-      </div>
-      <div class="field"><label>排除词（同行/无效）</label>
-        <input id="p_exclude" placeholder="例如：贸易商、同行厂家、个人零售" />
+      <div class="field"><label>理想下游客户 / 排除对象</label>
+        <input id="p_exclude" placeholder="例如：找新能源主机厂；排除同行厂家与纯贸易商" />
       </div>
       <div class="field"><label>每日人工确认触达上限</label>
         <input id="p_cap" type="number" min="1" max="50" value="10" />
@@ -183,8 +183,8 @@ function toast(msg){ const el=document.getElementById("p_toast"); el.textContent
 function saveProfile(){ localStorage.setItem(KEY, JSON.stringify(readForm())); toast("已保存到本地浏览器"); }
 function copyPrompt(){
   const p = readForm();
-  const txt = `请按我的内贸获客参数工作：业务线=${p.lane}，行业/产品=${p.industry||"未填"}，目标地区=${p.region||"未填"}，关键词=${p.keywords||"无"}，排除词=${p.exclude||"无"}，优先渠道=${p.channels.join("、")}，每日人工确认上限=${p.daily_cap}。请先用 qidian-dt 查当前匹配线索、今日待办和漏斗，并核查黑名单（只读不代发）。`;
-  navigator.clipboard.writeText(txt).then(()=>toast("已复制指令，直接粘贴发给 WorkBuddy"));
+  const txt = `这是我的产品与主营业务登记：业务模式=${p.lane}，主营产品/业务=${p.industry||"未填"}，核心卖点=${p.keywords||"未填"}，目标销售地区=${p.region||"未填"}，理想下游与排除=${p.exclude||"无"}，优先渠道=${p.channels.join("、")}，每日人工确认上限=${p.daily_cap}。请根据我的产品和主营业务去获客：1) 先用 qidian-dt 查库内高匹配线索、今日待办和漏斗；2) 基于免费优先渠道给出下一步精准拓客搜索词与下游目标画像；3) 联系任何客户前先做 suppress_check 黑名单核查，绝不自动代发。`;
+  navigator.clipboard.writeText(txt).then(()=>toast("已复制按产品获客指令，直接发给 WorkBuddy"));
 }
 function exportJson(){
   const blob = new Blob([JSON.stringify(readForm(), null, 2)], {type:"application/json"});
