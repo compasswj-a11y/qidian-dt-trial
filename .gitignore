@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+mcp-config.generated.json
+mcp-audit-*.jsonl
+.qidian-*-install-id
+qidian-dt-workbench.html
+.DS_Store
