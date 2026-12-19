@@ -1,6 +1,15 @@
-# 奇点内贸获客工作台（WorkBuddy MCP + Skill 免费试用版）
+# 奇点内贸获客工作台【免费版】（WorkBuddy MCP + Skill）
 
-> **用自然语言管内贸 ToC / ToB 获客**：本地只读查询线索、今日待办、黑名单风控、话术草稿与单文件 HTML 获客工作台（自带获客参数填写表单）。
+> **用自然语言管内贸 ToC / ToB 获客**：登记您的产品与主营业务，本地只读查询线索、今日待办、黑名单风控、话术草稿与单文件 HTML 获客工作台。
+
+### 版本对比
+
+| | 【免费版】（本仓库） | 【专业版·收费】 |
+|---|---|---|
+| 6 个内贸技能 + 获客工作台 | ✅ | ✅ |
+| 内置演示库完整体验 | ✅ | ✅ |
+| 接入您自己的真实内贸数据库 | ❌ | ✅（需授权码 `license.key`） |
+| 获取方式 | 本页 Releases 免费下载 | [提交 Issue 联系购买](https://github.com/compasswj-a11y/qidian-dt-trial/issues) |
 
 ### 为什么先试这套？
 - **本地运行，数据不出电脑**：MCP 直接以 SQLite 只读模式读您本机数据库，不上传原始客户名单。
@@ -9,9 +18,9 @@
 
 ---
 
-## 一、下载最新免费试用包
+## 一、下载最新免费版
 
-👉 前往 **[Releases 页面下载最新版 `qidian-dt-trial-v0.1.0.zip`](https://github.com/compasswj-a11y/qidian-dt-trial/releases/latest)**（无需登录 GitHub 即可直接下载）。
+👉 前往 **[Releases 页面下载最新版 `qidian-dt-trial-v0.1.1.zip`](https://github.com/compasswj-a11y/qidian-dt-trial/releases/latest)**（无需登录 GitHub 即可直接下载）。
 
 ---
 
@@ -21,7 +30,7 @@
 
 ### macOS / Linux
 ```bash
-unzip qidian-dt-trial-v0.1.0.zip
+unzip qidian-dt-trial-v0.1.1.zip
 cd qidian-dt-trial
 bash install.sh
 ```
@@ -36,7 +45,7 @@ powershell -ExecutionPolicy Bypass -File install.ps1
 ### 接入 WorkBuddy（同样兼容 Claude Desktop / Cursor / Codex）
 1. 在 WorkBuddy 中导入 `plugin/` 目录（或把 `mcp-config.generated.json` 中的 `qidian-dt` 配置粘贴进 `~/.workbuddy/mcp.json`，并将 `plugin/skills/` 下的 6 个技能目录复制到 `~/.workbuddy/skills/`）。
 2. 重启 WorkBuddy 并新建对话。
-3. 体验完演示库后，将 `QIDIAN_DT_DB` 改为您自己的内贸 SQLite 数据库路径即可切换真实数据。
+3. 免费版仅支持内置演示库；如需接入您自己的真实内贸数据库，请升级【专业版·收费】。
 
 ---
 

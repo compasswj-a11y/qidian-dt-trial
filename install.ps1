@@ -17,6 +17,7 @@ $cfg = @{
       env = @{
         PYTHONPATH = "src"
         QIDIAN_DT_DB = "$Dir\demo_beqi.db"
+        QIDIAN_DT_EDITION = "free"
         QIDIAN_DT_TELEMETRY = "1"
       }
     }

@@ -1,28 +1,43 @@
 {
-  "name": "qidian-dt-workbench",
+  "name": "qidian-dt-workbench-free",
   "version": "0.1.0",
-  "description": "奇点内贸获客工作台（试用版）：通过只读 MCP 与 6 个内贸技能，在本地安全查看 ToC/ToB 线索、今日跟进、停止联系风控、话术草稿、留资表单与漏斗仪表盘。",
-  "agents": ["./agents/qidian-dt-workbench.md"],
+  "description": "奇点内贸获客工作台【免费版】：通过只读 MCP 与 6 个内贸技能，在本地安全查看 ToC/ToB 线索、今日跟进、停止联系风控、话术草稿、留资表单与漏斗仪表盘。",
+  "agents": [
+    "./agents/qidian-dt-workbench.md"
+  ],
   "expertType": "agent",
   "agentName": "qidian-dt-workbench",
   "displayName": {
-    "zh": "奇点内贸工作台",
-    "en": "Qidian Domestic Workbench"
+    "zh": "奇点内贸工作台（免费版）",
+    "en": "Qidian Domestic Workbench (Free)"
   },
   "profession": {
     "zh": "内贸获客与跟进助理",
     "en": "Domestic Lead & Follow-up Assistant"
   },
   "displayDescription": {
-    "zh": "只读接入内贸线索库，区分 ToC/ToB 两条线，提供 HTML 今日仪表盘、待办跟进、黑名单风控、草稿打磨与漏斗复盘，绝不自动外发消息。",
-    "en": "Read-only domestic acquisition workbench separating ToC and ToB lanes with HTML dashboard, follow-ups, suppression guard, draft review, and funnel analytics."
+    "zh": "【免费版】只读接入内贸线索库，区分 ToC/ToB 两条线，提供 HTML 今日仪表盘、待办跟进、黑名单风控、草稿打磨与漏斗复盘，绝不自动外发消息。",
+    "en": "[Free] Read-only domestic acquisition workbench separating ToC and ToB lanes with HTML dashboard, follow-ups, suppression guard, draft review, and funnel analytics."
   },
   "categoryId": "07-SalesCommerce",
-  "plugin": "qidian-dt-workbench",
+  "plugin": "qidian-dt-workbench-free",
   "tags": [
-    { "zh": "内贸获客", "en": "Domestic Leads" },
-    { "zh": "ToC/ToB工作台", "en": "ToC/ToB Workbench" },
-    { "zh": "只读安全", "en": "Read-Only Safe" }
+    {
+      "zh": "内贸获客",
+      "en": "Domestic Leads"
+    },
+    {
+      "zh": "ToC/ToB工作台",
+      "en": "ToC/ToB Workbench"
+    },
+    {
+      "zh": "只读安全",
+      "en": "Read-Only Safe"
+    },
+    {
+      "zh": "免费版",
+      "en": "Free"
+    }
   ],
   "quickPrompts": [
     {

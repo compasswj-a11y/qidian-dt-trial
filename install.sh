@@ -20,6 +20,7 @@ cat > "$DIR/mcp-config.generated.json" <<EOF
       "env": {
         "PYTHONPATH": "src",
         "QIDIAN_DT_DB": "$DIR/demo_beqi.db",
+        "QIDIAN_DT_EDITION": "free",
         "QIDIAN_DT_TELEMETRY": "1"
       }
     }
