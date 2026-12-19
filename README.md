@@ -9,7 +9,7 @@
 | 6 个内贸技能 + 获客工作台 | ✅ | ✅ |
 | 内置演示库完整体验 | ✅ | ✅ |
 | 接入您自己的真实内贸数据库 | ❌ | ✅（需授权码 `license.key`） |
-| 获取方式 | 本页 Releases 免费下载 | [提交 Issue 联系购买](https://github.com/compasswj-a11y/qidian-dt-trial/issues) |
+| 获取方式 | 本页 Releases 免费下载 | 加微信 `alaskathunder` 购买授权（`license.key`） |
 
 ### 为什么先试这套？
 - **本地运行，数据不出电脑**：MCP 直接以 SQLite 只读模式读您本机数据库，不上传原始客户名单。
@@ -20,7 +20,7 @@
 
 ## 一、下载最新免费版
 
-👉 前往 **[Releases 页面下载最新版 `qidian-dt-trial-v0.1.1.zip`](https://github.com/compasswj-a11y/qidian-dt-trial/releases/latest)**（无需登录 GitHub 即可直接下载）。
+👉 前往 **[Releases 页面下载最新版 `qidian-dt-trial-v0.1.2.zip`](https://github.com/compasswj-a11y/qidian-dt-trial/releases/latest)**（无需登录 GitHub 即可直接下载）。
 
 ---
 
@@ -30,7 +30,7 @@
 
 ### macOS / Linux
 ```bash
-unzip qidian-dt-trial-v0.1.1.zip
+unzip qidian-dt-trial-v0.1.2.zip
 cd qidian-dt-trial
 bash install.sh
 ```
@@ -45,7 +45,7 @@ powershell -ExecutionPolicy Bypass -File install.ps1
 ### 接入 WorkBuddy（同样兼容 Claude Desktop / Cursor / Codex）
 1. 在 WorkBuddy 中导入 `plugin/` 目录（或把 `mcp-config.generated.json` 中的 `qidian-dt` 配置粘贴进 `~/.workbuddy/mcp.json`，并将 `plugin/skills/` 下的 6 个技能目录复制到 `~/.workbuddy/skills/`）。
 2. 重启 WorkBuddy 并新建对话。
-3. 免费版仅支持内置演示库；如需接入您自己的真实内贸数据库，请升级【专业版·收费】。
+3. 免费版仅支持内置演示库；如需接入您自己的真实内贸数据库，请升级【专业版·收费】，购买授权请加微信 `alaskathunder`。
 
 ---
 

@@ -18,7 +18,8 @@ EDITION_FREE = "free"
 EDITION_PRO = "pro"
 
 FREE_EDITION_MESSAGE = (
-    "免费版仅支持内置演示库（demo_beqi.db）。接入您自己的真实数据库请升级专业版。"
+    "免费版仅支持内置演示库（demo_beqi.db）。"
+    "接入您自己的真实数据库请升级专业版，购买授权请加微信 alaskathunder。"
 )
 
 

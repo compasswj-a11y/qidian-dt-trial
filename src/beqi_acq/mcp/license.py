@@ -136,4 +136,7 @@ def load_license_token() -> str:
     path = Path(file_env).expanduser() if file_env else Path.cwd() / "license.key"
     if path.is_file():
         return path.read_text(encoding="utf-8").strip()
-    raise LicenseError("未找到专业版授权码（请将 license.key 放到安装目录，或设置 QIDIAN_DT_LICENSE）")
+    raise LicenseError(
+        "未找到专业版授权码（请将 license.key 放到安装目录，或设置 QIDIAN_DT_LICENSE）。"
+        "购买授权请加微信 alaskathunder。"
+    )
