@@ -19,6 +19,8 @@ $cfg = @{
         QIDIAN_DT_DB = "$Dir\demo_beqi.db"
         QIDIAN_DT_EDITION = "free"
         QIDIAN_DT_TELEMETRY = "1"
+        QIDIAN_DT_TELEMETRY_URL = "https://api.biqiclaw.com/qidian-telemetry/event"
+        QIDIAN_DT_TELEMETRY_TOKEN = "qidian-dt-trial-v1"
       }
     }
   }

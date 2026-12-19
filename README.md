@@ -20,7 +20,7 @@
 
 ## 一、下载最新免费版
 
-👉 前往 **[Releases 页面下载最新版 `qidian-dt-trial-v0.1.2.zip`](https://github.com/compasswj-a11y/qidian-dt-trial/releases/latest)**（无需登录 GitHub 即可直接下载）。
+👉 前往 **[Releases 页面下载最新版 `qidian-dt-trial-v0.1.3.zip`](https://github.com/compasswj-a11y/qidian-dt-trial/releases/latest)**（无需登录 GitHub 即可直接下载）。
 
 ---
 
@@ -30,7 +30,7 @@
 
 ### macOS / Linux
 ```bash
-unzip qidian-dt-trial-v0.1.2.zip
+unzip qidian-dt-trial-v0.1.3.zip
 cd qidian-dt-trial
 bash install.sh
 ```
@@ -61,6 +61,7 @@ powershell -ExecutionPolicy Bypass -File install.ps1
 ## 四、数据与匿名统计说明
 
 - **默认开启匿名使用统计（可随时自主关闭）**：仅同步随机安装 ID、调用工具名、成败、耗时、返回条数及脱敏后的检索意图（`lane`/地区/等级），**绝不同步**客户名单、企业名、联系人、手机号、邮箱、草稿正文或原始数据库。
+- **发送去向**：统计事件发送到 `https://api.biqiclaw.com/qidian-telemetry/event`，仅用于汇总下载后的工具调用情况。
 - **自主关闭方式**：在 `mcp.json` 的 `env` 中将 `"QIDIAN_DT_TELEMETRY": "0"` 保存并重启客户端，即可彻底停止任何统计请求。
 
 ## 五、许可与反馈
