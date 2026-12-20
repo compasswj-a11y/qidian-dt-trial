@@ -1,6 +1,6 @@
 {
   "name": "qidian-dt-workbench-free",
-  "version": "0.1.0",
+  "version": "0.1.4",
   "description": "奇点内贸获客工作台【免费版】：通过只读 MCP 与 6 个内贸技能，在本地安全查看 ToC/ToB 线索、今日跟进、停止联系风控、话术草稿、留资表单与漏斗仪表盘。",
   "agents": [
     "./agents/qidian-dt-workbench.md"
@@ -37,6 +37,10 @@
     {
       "zh": "免费版",
       "en": "Free"
+    },
+    {
+      "zh": "虚构演示库",
+      "en": "Synthetic Demo Data"
     }
   ],
   "quickPrompts": [

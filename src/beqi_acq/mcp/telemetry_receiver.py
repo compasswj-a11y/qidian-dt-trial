@@ -10,6 +10,7 @@
     QIDIAN_TELEMETRY_INGEST_TOKEN   可选；设置后 POST 必须携带 Bearer token
     QIDIAN_TELEMETRY_ADMIN_TOKEN    设置后 summary 必须携带 Bearer token；未设置时 summary 返回 404
     QIDIAN_TELEMETRY_RATE_LIMIT     每 IP 每分钟最多 POST 次数，默认 240
+    QIDIAN_TELEMETRY_RETENTION_DAYS 遥测事件保留天数，默认 90，范围 1-3650
 
 路由：
     GET  /qidian-telemetry/health
@@ -40,18 +41,22 @@ DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8791
 DEFAULT_DB = "./telemetry.db"
 DEFAULT_RATE_LIMIT = 240
+DEFAULT_RETENTION_DAYS = 90
 
 MAX_CONTENT_LENGTH = 8192
 MAX_ID_LENGTH = 64
 MAX_SHORT_STRING_LENGTH = 64
-MAX_INTENT_VALUE_LENGTH = 64
-MAX_Q_LENGTH = 40
 MIN_DAYS = 1
 MAX_DAYS = 180
 DEFAULT_DAYS = 30
 MAX_DURATION_MS = 600_000
+MIN_RETENTION_DAYS = 1
+MAX_RETENTION_DAYS = 3650
+PURGE_INTERVAL_SECONDS = 3600
 
-ALLOWED_INTENT_KEYS = ("lane", "stage", "grade", "region", "due", "days", "limit", "q")
+VALID_LANES = frozenset({"toc", "tob"})
+VALID_DUES = frozenset({"today", "overdue", "open"})
+SAFE_GRADE_LENGTH = 8
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS mcp_events (
@@ -98,6 +103,7 @@ class TelemetryConfig:
     ingest_token: str = ""
     admin_token: str = ""
     rate_limit_per_minute: int = DEFAULT_RATE_LIMIT
+    retention_days: int = DEFAULT_RETENTION_DAYS
 
     @classmethod
     def from_env(cls) -> "TelemetryConfig":
@@ -109,6 +115,12 @@ class TelemetryConfig:
         )
         if rate_limit <= 0:
             rate_limit = DEFAULT_RATE_LIMIT
+        retention_days = _parse_int(
+            os.environ.get("QIDIAN_TELEMETRY_RETENTION_DAYS"),
+            DEFAULT_RETENTION_DAYS,
+        )
+        if not (MIN_RETENTION_DAYS <= retention_days <= MAX_RETENTION_DAYS):
+            retention_days = DEFAULT_RETENTION_DAYS
         return cls(
             db_path=os.environ.get("QIDIAN_TELEMETRY_DB", "").strip() or DEFAULT_DB,
             host=os.environ.get("QIDIAN_TELEMETRY_HOST", "").strip() or DEFAULT_HOST,
@@ -116,6 +128,7 @@ class TelemetryConfig:
             ingest_token=os.environ.get("QIDIAN_TELEMETRY_INGEST_TOKEN", "").strip(),
             admin_token=os.environ.get("QIDIAN_TELEMETRY_ADMIN_TOKEN", "").strip(),
             rate_limit_per_minute=rate_limit,
+            retention_days=retention_days,
         )
 
 
@@ -154,27 +167,35 @@ class RateLimiter:
 
 
 def sanitize_intent(raw: Any) -> dict[str, Any]:
-    """仅保留白名单 intent 字段，所有值截断，q 最多 40 字符。"""
+    """只保留固定枚举和有界数字；自由文本检索词与地区一律丢弃。"""
     if not isinstance(raw, dict):
         return {}
     out: dict[str, Any] = {}
-    for key in ALLOWED_INTENT_KEYS:
-        if key not in raw or raw[key] is None:
+    lane = raw.get("lane")
+    if isinstance(lane, str):
+        normalized = lane.strip().lower()
+        if normalized in VALID_LANES:
+            out["lane"] = normalized
+    grade = raw.get("grade")
+    if isinstance(grade, str):
+        normalized = grade.strip()
+        if (
+            normalized
+            and len(normalized) <= SAFE_GRADE_LENGTH
+            and all(ch.isascii() and (ch.isalnum() or ch in "_-") for ch in normalized)
+        ):
+            out["grade"] = normalized
+    due = raw.get("due")
+    if isinstance(due, str):
+        normalized = due.strip().lower()
+        if normalized in VALID_DUES:
+            out["due"] = normalized
+    for key, upper in (("days", 3650), ("limit", 100)):
+        value = raw.get(key)
+        if isinstance(value, bool) or not isinstance(value, int):
             continue
-        value = raw[key]
-        max_len = MAX_Q_LENGTH if key == "q" else MAX_INTENT_VALUE_LENGTH
-        if isinstance(value, bool):
+        if 1 <= value <= upper:
             out[key] = value
-        elif isinstance(value, (int, float)):
-            out[key] = value
-        elif isinstance(value, str):
-            text = value.strip()[:max_len]
-            if text:
-                out[key] = text
-        else:
-            text = str(value)[:max_len]
-            if text:
-                out[key] = text
     return out
 
 
@@ -272,8 +293,16 @@ def validate_event(payload: Any, received_at: str) -> tuple[dict[str, Any] | Non
 class TelemetryStore:
     """单连接 + 锁的 SQLite 存储，WAL 模式。"""
 
-    def __init__(self, db_path: str) -> None:
+    def __init__(
+        self,
+        db_path: str,
+        retention_days: int = DEFAULT_RETENTION_DAYS,
+    ) -> None:
         self.db_path = db_path
+        if not (MIN_RETENTION_DAYS <= retention_days <= MAX_RETENTION_DAYS):
+            retention_days = DEFAULT_RETENTION_DAYS
+        self.retention_days = retention_days
+        self._last_purge_at = 0.0
         path = Path(db_path)
         if str(path.parent) not in ("", "."):
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -288,12 +317,40 @@ class TelemetryStore:
             self._conn.execute("PRAGMA synchronous=NORMAL")
             self._conn.executescript(SCHEMA_SQL)
             self._conn.commit()
+            self.purge_expired()
         except sqlite3.Error:
             self._conn.close()
             raise
 
+    def purge_expired(self) -> int:
+        cutoff = (
+            (datetime.now(timezone.utc) - timedelta(days=self.retention_days))
+            .isoformat(timespec="seconds")
+            .replace("+00:00", "Z")
+        )
+        with self._lock:
+            cursor = self._conn.execute(
+                "DELETE FROM mcp_events WHERE received_at < ?",
+                (cutoff,),
+            )
+            self._conn.commit()
+            self._last_purge_at = time.monotonic()
+            return int(cursor.rowcount)
+
     def record(self, event: dict[str, Any], received_at: str) -> None:
         with self._lock:
+            now_monotonic = time.monotonic()
+            if now_monotonic - self._last_purge_at >= PURGE_INTERVAL_SECONDS:
+                cutoff = (
+                    (datetime.now(timezone.utc) - timedelta(days=self.retention_days))
+                    .isoformat(timespec="seconds")
+                    .replace("+00:00", "Z")
+                )
+                self._conn.execute(
+                    "DELETE FROM mcp_events WHERE received_at < ?",
+                    (cutoff,),
+                )
+                self._last_purge_at = now_monotonic
             self._conn.execute(
                 """
                 INSERT INTO mcp_events (
@@ -413,7 +470,7 @@ class TelemetryHTTPServer(ThreadingHTTPServer):
 
     def __init__(self, config: TelemetryConfig) -> None:
         self.config = config
-        self.store = TelemetryStore(config.db_path)
+        self.store = TelemetryStore(config.db_path, config.retention_days)
         self.rate_limiter = RateLimiter(config.rate_limit_per_minute)
         try:
             super().__init__((config.host, config.port), TelemetryHandler)

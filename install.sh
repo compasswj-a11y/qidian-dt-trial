@@ -3,6 +3,9 @@ set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
 PY="${PYTHON:-python3}"
 
+echo "本安装包将创建本地虚拟环境、从清华 PyPI 镜像安装 mcp>=1.0，并生成本地 MCP 配置。"
+echo "匿名遥测默认关闭；业务数据库只读；不会自动发送消息。"
+
 echo "[1/3] 创建本地虚拟环境..."
 "$PY" -m venv "$DIR/.venv"
 
@@ -21,7 +24,7 @@ cat > "$DIR/mcp-config.generated.json" <<EOF
         "PYTHONPATH": "src",
         "QIDIAN_DT_DB": "$DIR/demo_beqi.db",
         "QIDIAN_DT_EDITION": "free",
-        "QIDIAN_DT_TELEMETRY": "1",
+        "QIDIAN_DT_TELEMETRY": "0",
         "QIDIAN_DT_TELEMETRY_URL": "https://api.biqiclaw.com/qidian-telemetry/event",
         "QIDIAN_DT_TELEMETRY_TOKEN": "qidian-dt-trial-v1"
       }

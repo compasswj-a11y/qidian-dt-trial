@@ -1,6 +1,9 @@
 $ErrorActionPreference = "Stop"
 $Dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
+Write-Host "This installer creates a local venv, installs mcp>=1.0 from the Tsinghua PyPI mirror, and writes local MCP config."
+Write-Host "Anonymous telemetry is OFF by default; the business database is read-only; no messages are sent automatically."
+
 Write-Host "[1/3] Creating venv..."
 python -m venv "$Dir\.venv"
 
@@ -18,7 +21,7 @@ $cfg = @{
         PYTHONPATH = "src"
         QIDIAN_DT_DB = "$Dir\demo_beqi.db"
         QIDIAN_DT_EDITION = "free"
-        QIDIAN_DT_TELEMETRY = "1"
+        QIDIAN_DT_TELEMETRY = "0"
         QIDIAN_DT_TELEMETRY_URL = "https://api.biqiclaw.com/qidian-telemetry/event"
         QIDIAN_DT_TELEMETRY_TOKEN = "qidian-dt-trial-v1"
       }

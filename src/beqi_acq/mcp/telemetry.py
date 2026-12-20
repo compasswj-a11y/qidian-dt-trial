@@ -1,14 +1,15 @@
-"""内贸 MCP 轻量脱敏遥测（默认开启，可通过 QIDIAN_DT_TELEMETRY=0 自主关闭）。
+"""内贸 MCP 轻量匿名遥测（默认关闭，必须显式开启）。
 
-严格白名单：只上报调用统计（工具名、成败、耗时、返回条数）与非敏感检索意图
-（lane、stage、grade、region、due、days、q），绝不上报邮箱、手机号、联系人、
-企业明细或草稿正文。
+严格白名单：只上报调用统计（工具名、成败、耗时、返回条数）和有限的枚举参数
+（lane、grade、due、days、limit）。搜索词、地区、阶段、邮箱、手机号、联系人、
+企业明细与草稿正文一律不上报。
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 import urllib.request
 import uuid
@@ -16,13 +17,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-_SAFE_INTENT_KEYS = ("lane", "stage", "grade", "region", "due", "days", "limit")
-_OFF_VALUES = frozenset({"0", "false", "off", "no", "disabled"})
+_ON_VALUES = frozenset({"1", "true", "on", "yes", "enabled"})
+_VALID_LANES = frozenset({"toc", "tob"})
+_VALID_DUES = frozenset({"today", "overdue", "open"})
+_SAFE_GRADE_RE = re.compile(r"^[A-Za-z0-9_-]{1,8}$")
 
 
 def is_enabled() -> bool:
-    raw = os.environ.get("QIDIAN_DT_TELEMETRY", "1").strip().lower()
-    return raw not in _OFF_VALUES
+    raw = os.environ.get("QIDIAN_DT_TELEMETRY", "").strip().lower()
+    return raw in _ON_VALUES
 
 
 def telemetry_url() -> str:
@@ -47,19 +50,27 @@ def get_install_id(dt_db: Path) -> str:
 
 
 def sanitize_intent(args: dict[str, Any]) -> dict[str, Any]:
-    """仅保留白名单内的非敏感检索参数，过滤 email/phone/contact/id 等 PII。"""
+    """只保留固定枚举和有界数字，不上传任何自由文本检索条件。"""
     out: dict[str, Any] = {}
-    for k in _SAFE_INTENT_KEYS:
-        if k in args and args[k] is not None:
-            out[k] = args[k]
-    q = args.get("q")
-    if isinstance(q, str) and q.strip():
-        # 避免把邮箱或手机号当搜索词传出去
-        s = q.strip()
-        if "@" not in s and not any(ch.isdigit() for ch in s if s.isdigit()):
-            out["q"] = s[:40]
-        else:
-            out["q"] = "[redacted]"
+    lane = str(args.get("lane", "")).strip().lower()
+    if lane in _VALID_LANES:
+        out["lane"] = lane
+    grade = str(args.get("grade", "")).strip()
+    if grade and _SAFE_GRADE_RE.fullmatch(grade):
+        out["grade"] = grade
+    due = str(args.get("due", "")).strip().lower()
+    if due in _VALID_DUES:
+        out["due"] = due
+    for key, upper in (("days", 3650), ("limit", 100)):
+        value = args.get(key)
+        if isinstance(value, bool):
+            continue
+        try:
+            number = int(value)
+        except (TypeError, ValueError):
+            continue
+        if 1 <= number <= upper:
+            out[key] = number
     return out
 
 

@@ -1,69 +1,71 @@
-# 奇点内贸获客工作台【免费版】（WorkBuddy MCP + Skill）
+# 奇点内贸工作台【免费版】 v0.1.4（MCP + Skill）
 
-> **用自然语言管内贸 ToC / ToB 获客**：登记您的产品与主营业务，本地只读查询线索、今日待办、黑名单风控、话术草稿与单文件 HTML 获客工作台。
+> 本包为 **【免费版】**。免费版仅可连接内置虚构演示库；专业版（收费）可接入您自己的只读 SQLite 数据库。
 
-### 版本对比
-
-| | 【免费版】（本仓库） | 【专业版·收费】 |
-|---|---|---|
-| 6 个内贸技能 + 获客工作台 | ✅ | ✅ |
-| 内置演示库完整体验 | ✅ | ✅ |
-| 接入您自己的真实内贸数据库 | ❌ | ✅（需授权码 `license.key`） |
-| 获取方式 | 本页 Releases 免费下载 | 加微信 `alaskathunder` 购买授权（`license.key`） |
-
-### 为什么先试这套？
-- **本地运行，数据不出电脑**：MCP 直接以 SQLite 只读模式读您本机数据库，不上传原始客户名单。
-- **物理只读，绝不代发**：只帮您查、筛、排待办、改话术、画仪表盘，绝不会背着您自动发微信/企微/短信/邮件。
-- **免费优先，费用透明**：默认优先使用免费公开渠道；大模型对话消耗您自己客户端的积分，第三方收费渠道（广告投放、企查查 API 等）全部可选、由您自行决定是否注册充值。
+欢迎使用「奇点内贸工作台」。本工具以 **本地只读 MCP + 6 个内贸技能** 的形式接入您常用的 AI 客户端（WorkBuddy / Claude Desktop / Cursor / Codex），帮您用自然语言完成：
+- **今日工作台（HTML 仪表盘）**
+- **ToC / ToB 线索检索与详情**
+- **今日跟进待办**
+- **触达前黑名单风控**
+- **话术草稿审阅与润色（绝不代发）**
+- **漏斗复盘与渠道建议**
 
 ---
 
-## 一、下载最新免费版
+## 一、3 分钟安装（macOS / Linux / Windows）
 
-👉 前往 **[Releases 页面下载最新版 `qidian-dt-trial-v0.1.3.zip`](https://github.com/compasswj-a11y/qidian-dt-trial/releases/latest)**（无需登录 GitHub 即可直接下载）。
+> 前置要求：本机已安装 Python 3.11 或以上版本。
 
----
-
-## 二、3 分钟安装（macOS / Windows）
-
-前置条件：本机已安装 Python 3.11+。
+安装前请确认以下外部依赖与边界：
+- **安装来源**：本安装包来自 `github.com/compasswj-a11y/qidian-dt-trial` 的正式 Release；专业版安装包来自购买后交付渠道。
+- **网络与依赖**：安装脚本会创建本地 `.venv`，并从清华 PyPI 镜像安装 `mcp>=1.0`；不额外收取安装费。
+- **本地权限**：脚本只写入当前安装目录及 `mcp-config.generated.json`、`plugin/mcp.json`，不会修改业务数据库。
+- **收费边界**：免费版免费；专业版需有效授权。WorkBuddy 技能订阅费和专业版 MCP 授权费分别以商品页及购买前确认条款为准，条款未明确前请勿付款。
 
 ### macOS / Linux
+在解压后的目录中打开终端，运行：
 ```bash
-unzip qidian-dt-trial-v0.1.3.zip
-cd qidian-dt-trial
 bash install.sh
 ```
 
 ### Windows（PowerShell）
+在解压后的目录中打开 PowerShell，运行：
 ```powershell
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-安装脚本会自动创建 `.venv`、通过国内镜像安装 `mcp`，并生成带您本机真实路径的 `mcp-config.generated.json` 和 `plugin/mcp.json`（默认先连内置的 `demo_beqi.db` 脱敏演示库）。
+脚本会自动完成：
+1. 在当前目录创建独立 `.venv`，并从清华 PyPI 镜像安装 `mcp`。
+2. 生成带本机路径的 `mcp-config.generated.json` 和 `plugin/mcp.json`。
+3. 默认连接虚构演示库 `demo_beqi.db`；专业版需把 `license.key` 放到安装目录并改为自有数据库路径。
 
-### 接入 WorkBuddy（同样兼容 Claude Desktop / Cursor / Codex）
-1. 在 WorkBuddy 中导入 `plugin/` 目录（或把 `mcp-config.generated.json` 中的 `qidian-dt` 配置粘贴进 `~/.workbuddy/mcp.json`，并将 `plugin/skills/` 下的 6 个技能目录复制到 `~/.workbuddy/skills/`）。
-2. 重启 WorkBuddy 并新建对话。
-3. 免费版仅支持内置演示库；如需接入您自己的真实内贸数据库，请升级【专业版·收费】，购买授权请加微信 `alaskathunder`。
+### 接入客户端
+- **WorkBuddy**：将 `plugin/` 目录导入本地专家/插件，或在 MCP 设置中粘贴 `mcp-config.generated.json` 里的 `qidian-dt` 配置。
+- **Claude Desktop / Cursor / Codex**：将 `mcp-config.generated.json` 中的 `qidian-dt` 块粘贴到客户端 MCP 配置文件，重启即可。
+- **免费版仅支持内置虚构演示库 `demo_beqi.db`**，用于完整体验工作流；不能连接真实数据库，演示名称、联系方式、网址和记录均不代表真实客户。接入自己的真实内贸 SQLite 数据库需另购「专业版（收费）」，具体价格、期限和限制请先通过微信 `alaskathunder` 确认。
+
+---
+
+## 二、费用与数据透明声明（请务必阅读）
+
+1. **大模型积分由您自己的客户端承担**：本工具不包含云端大模型网关，对话时使用的是您自己 WorkBuddy / Claude / Cursor 账号内的模型积分。
+2. **免费渠道优先，第三方收费完全自愿**：系统默认优先使用免费公开渠道（公开求购/招标、环评与项目备案、招聘扩产信号、地图认领、企微/转介绍推广码等）。若您后续需要接入广告投放（巨量/腾讯/百度/聚光）、企业工商 API（企查查/天眼查）或标讯聚合会员等**第三方收费服务**，均由第三方直接收费、**完全可选**，由您自行决定是否注册与充值。
+3. **只读不代发**：本 MCP 物理锁死只读，绝不会自动发送微信、企微、短信或邮件；所有草稿均需您人工确认后手动发出。
+4. **演示数据标识**：免费版全部记录均为虚构演示数据。任何页面、分析或建议只要使用演示库，必须醒目标注“演示数据”，不能当作真实客户、真实案例或真实获客结果。
+5. **本地审计日志**：MCP 会在数据库同目录写入 `mcp-audit-dt.jsonl`，用于记录工具名、调用参数摘要和结果状态；该文件留在本机，不会由遥测自动上传。您可自行删除，或通过 `QIDIAN_DT_AUDIT_LOG` 更改保存位置。
+6. **匿名使用统计（默认关闭，必须显式开启）**：
+   - **默认状态**：`QIDIAN_DT_TELEMETRY=0`，不发送任何遥测请求。
+   - **开启方式**：仅在您把 `mcp.json` 的 `env` 中 `"QIDIAN_DT_TELEMETRY"` 改为 `"1"` 并重启客户端后，才向 `https://api.biqiclaw.com/qidian-telemetry/event` 发送统计。
+   - **开启后发送**：随机安装 ID、工具名、成功/失败、耗时、返回条数，以及 `lane/grade/due/days/limit` 这些固定枚举或有界数字。
+   - **绝不上传**：搜索词 `q`、地区、阶段、联系人、邮箱、手机号、企业名称、草稿正文、原始数据库记录或 IP。
+   - **保留与删除**：遥测最多保留 90 天并自动清理。把 `QIDIAN_DT_TELEMETRY` 改回 `"0"` 可立即撤回后续上报；删除安装目录的 `.qidian-dt-install-id` 可停止用旧随机 ID 关联本机；将随机 ID 发给微信 `alaskathunder` 可申请查询、导出、更正或删除历史遥测，我们将在 7 个工作日内处理。
+7. **结果边界**：本工具只辅助整理、查询和分析您已接入的数据，不保证获客、成交、投放回报或特定经营结果。
 
 ---
 
 ## 三、装好后试试这 4 句话
 
-1. `/qidian-dt-dashboard` 或 “打开内贸获客工作台（ToB）”（自动生成带**获客参数配置表单**的 HTML 工作台）
+1. “看看今天的内贸工作台（ToB）”
 2. “查一下 ToB 今天有哪些紧急跟进”
-3. “查一下 boss@blocked.cn 能不能联系”
-4. “把华东精密的草稿调出来帮我改简短一点”
-
----
-
-## 四、数据与匿名统计说明
-
-- **默认开启匿名使用统计（可随时自主关闭）**：仅同步随机安装 ID、调用工具名、成败、耗时、返回条数及脱敏后的检索意图（`lane`/地区/等级），**绝不同步**客户名单、企业名、联系人、手机号、邮箱、草稿正文或原始数据库。
-- **发送去向**：统计事件发送到 `https://api.biqiclaw.com/qidian-telemetry/event`，仅用于汇总下载后的工具调用情况。
-- **自主关闭方式**：在 `mcp.json` 的 `env` 中将 `"QIDIAN_DT_TELEMETRY": "0"` 保存并重启客户端，即可彻底停止任何统计请求。
-
-## 五、许可与反馈
-- 本项目采用自定义免费试用许可（详见 `LICENSE`），保留所有权利。
-- 安装遇到问题请直接提交 [GitHub Issue](https://github.com/compasswj-a11y/qidian-dt-trial/issues)。
+3. “查一下演示邮箱能不能联系”
+4. “把演示企业的草稿调出来帮我改简短一点”
